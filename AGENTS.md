@@ -1,15 +1,18 @@
 # Agent Instructions — gha-visualizer
 
-VS Code extension that visualizes GitHub Actions workflows. Currently at early scaffold stage.
+VS Code extension that visualizes GitHub Actions workflows.
 
-## Tech Stack
+**Status:** Scaffold stage. Only the `helloWorld` command is wired up; real workflow parsing and visualization are not yet implemented.
 
-- **Language**: TypeScript (strict mode)
-- **Runtime**: VS Code Extension Host (Node.js)
-- **Bundler**: esbuild (see [esbuild.js](esbuild.js))
-- **Package manager**: pnpm
-- **Test framework**: Mocha via `@vscode/test-cli` / `@vscode/test-electron`
-- **Linter**: ESLint with `typescript-eslint`
+This file is the **table of contents** for agents working in this repo. Deeper guidance lives in `docs/`. Read the doc matching your task before editing code — do not try to reconstruct conventions from source alone.
+
+## Agent quickstart
+
+1. Before editing `src/`, skim [docs/DESIGN.md](docs/DESIGN.md) for the layered architecture and import rules.
+2. Before starting new work, check [docs/exec-plans/active/](docs/exec-plans/active/) for an existing plan; if none, write one (see [docs/exec-plans/README.md](docs/exec-plans/README.md)).
+3. After every code change, run `pnpm run check-types && pnpm run lint`. Before opening a PR, run `pnpm run compile`.
+4. When adding tests, follow [docs/TESTING.md](docs/TESTING.md) — tests run inside a real Extension Host; do not mock the `vscode` module.
+5. If a convention feels wrong, fix the doc in the same PR. Stale docs are worse than missing docs.
 
 ## Commands
 
@@ -23,32 +26,30 @@ VS Code extension that visualizes GitHub Actions workflows. Currently at early s
 | Run tests | `pnpm run test` |
 | Watch (esbuild + tsc) | `pnpm run watch` |
 
-## Project Structure
+## Docs index
 
-```
-src/
-  extension.ts          # Entry point: activate() / deactivate()
-  test/
-    extension.test.ts   # Mocha test suites
-dist/                   # esbuild output (gitignored)
-out/                    # tsc output for tests (gitignored)
-esbuild.js             # Build configuration
-```
+- [docs/DESIGN.md](docs/DESIGN.md) — Layered architecture, project structure, bundle contract, activation policy.
+- [docs/TESTING.md](docs/TESTING.md) — Mocha + `@vscode/test-electron` conventions and the pre-test hook chain.
+- [docs/RELIABILITY.md](docs/RELIABILITY.md) — Disposables, error surfacing, deactivation semantics.
+- [docs/QUALITY_SCORE.md](docs/QUALITY_SCORE.md) — Per-domain quality grades and current gaps.
+- [docs/design-docs/index.md](docs/design-docs/index.md) — ADRs and design notes (the "why" behind the code).
+- [docs/design-docs/core-beliefs.md](docs/design-docs/core-beliefs.md) — Project principles that trump local taste.
+- [docs/exec-plans/README.md](docs/exec-plans/README.md) — How to write and lifecycle a plan.
+- [docs/exec-plans/tech-debt-tracker.md](docs/exec-plans/tech-debt-tracker.md) — Known debt, continuously paid down.
+- [docs/references/vscode-extension-api.md](docs/references/vscode-extension-api.md) — VS Code API pointers and repo-local naming conventions.
+- [docs/references/esbuild-bundling.md](docs/references/esbuild-bundling.md) — Bundling rules and when to edit `esbuild.js`.
 
-## Key Conventions
+## Invariants (hard rules)
 
-- Entry point is `src/extension.ts` — exports `activate()` and `deactivate()`
-- Commands are declared in `package.json` under `contributes.commands` and registered via `vscode.commands.registerCommand()` in `activate()`
-- Bundle target: `dist/extension.js` (CommonJS, Node platform, `vscode` is external)
-- Test files must match `**/*.test.ts` pattern inside `src/test/`
-- ESLint rules: enforce `curly`, `eqeqeq`, `semi`, `no-throw-literal`, and camelCase/PascalCase imports
+- **Strict TypeScript.** `tsconfig.json` has `strict: true`. Do not add `any` or `@ts-ignore` to silence errors — fix the type.
+- **`vscode` is always external.** Never import `vscode` in files that run outside the Extension Host (future pure-logic modules must stay `vscode`-free so they are testable in isolation).
+- **Commands are declared, then registered.** Every `contributes.commands[*].command` in `package.json` must be registered via `vscode.commands.registerCommand` in `activate()`, and every disposable pushed to `context.subscriptions`.
+- **Test files match `**/*.test.ts` under `src/test/`.** The test runner relies on this pattern.
+- **Bundle, don't ship sources.** The published artifact is `dist/extension.js` (CommonJS, Node platform, `vscode` external). See [docs/references/esbuild-bundling.md](docs/references/esbuild-bundling.md).
 
-## Development Workflow
+## Where to ask for clarification
 
-1. Press **F5** to launch Extension Development Host with the extension loaded
-2. The `watch` task (esbuild + tsc) runs automatically as the default build task
-3. Tests run via the VS Code Testing view or `pnpm run test`
-
-## Extension Manifest
-
-The extension activates on its contributed commands (see `activationEvents` in [package.json](package.json)). The `main` field points to `dist/extension.js`.
+- The **"why"** behind a convention → [docs/design-docs/](docs/design-docs/).
+- User-facing copy (marketplace description, features) → [README.md](README.md).
+- Build / bundler questions → [docs/references/esbuild-bundling.md](docs/references/esbuild-bundling.md).
+- VS Code API questions → [docs/references/vscode-extension-api.md](docs/references/vscode-extension-api.md), then upstream https://code.visualstudio.com/api.

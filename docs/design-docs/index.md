@@ -8,7 +8,9 @@ This directory holds the **"why"** behind the code — decisions that are not ob
 
 ## ADRs
 
-Architecture Decision Records use the filename pattern `NNN-kebab-title.md`, where `NNN` is a zero-padded sequence number. None yet — the first real architectural choice (webview vs. tree view, parser library, graph layout algorithm, etc.) should land as `001-…`.
+Architecture Decision Records use the filename pattern `NNN-kebab-title.md`, where `NNN` is a zero-padded sequence number.
+
+- [001-graph-rendering-strategy.md](001-graph-rendering-strategy.md) — Render the workflow DAG in a Webview using React Flow + dagre. *(Accepted)*
 
 ### ADR template
 

@@ -38,6 +38,7 @@ This file is the **table of contents** for agents working in this repo. Deeper g
 - [docs/exec-plans/tech-debt-tracker.md](docs/exec-plans/tech-debt-tracker.md) — Known debt, continuously paid down.
 - [docs/references/vscode-extension-api.md](docs/references/vscode-extension-api.md) — VS Code API pointers and repo-local naming conventions.
 - [docs/references/esbuild-bundling.md](docs/references/esbuild-bundling.md) — Bundling rules and when to edit `esbuild.js`.
+- [docs/references/github-actions-graph-rendering.md](docs/references/github-actions-graph-rendering.md) — How github.com itself renders the workflow DAG (observed 2026-04-21).
 
 ## Invariants (hard rules)
 
